@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaloTrace — Practical Work Sample | Ngo Thi Yen Nhi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            ink: '#09090B',
+            muted: '#52525B',
+            hairline: '#E4E4E7',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* TaloTrace Technical Dot-Grid Background */
+    .bg-dot-grid {
+      background-color: #FAFAFA;
+      background-image: radial-gradient(#D4D4D8 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Subtle Glow & Elevated Card Polish */
+    .talo-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03), 0 4px 16px rgba(9, 9, 11, 0.02);
+    }
+
+    .talo-card-subtle {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+
+    /* Pulse status indicator */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    .status-pulse {
+      animation: pulse-dot 2.2s infinite ease-in-out;
+    }
+
+    /* Custom Toast Notification */
+    #toast-notification {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Print / PDF Export Optimization */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #09090B !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-section-start {
+        page-break-before: auto;
+      }
+      /* Always include collapsed details content in printed/PDF output. */
+      details:not([open]) > :not(summary) {
+        display: block !important;
+      }
+      details > summary {
+        list-style: none;
+      }
+      details > summary::-webkit-details-marker {
+        display: none;
+      }
+      .talo-card {
+        box-shadow: none !important;
+        border: 1px solid #D4D4D8 !important;
+      }
+      header.sticky {
+        position: static !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-dot-grid text-ink font-sans antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="fixed bottom-6 right-6 z-50 translate-y-16 opacity-0 pointer-events-none no-print">
+    <div class="bg-zinc-950 text-white px-4 py-3 rounded-xl shadow-xl border border-zinc-800 flex items-center gap-3 text-sm font-medium">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-zinc-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-8 h-8 rounded-lg bg-zinc-950 flex items-center justify-center text-white shadow-sm group-hover:bg-indigo-600 transition-colors">
+          <!-- TaloTrace Geometric Node Logo -->
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="6" cy="6" r="2.5" fill="currentColor" />
+            <circle cx="18" cy="6" r="2.5" />
+            <circle cx="12" cy="18" r="2.5" fill="currentColor" />
+            <path d="M8.2 7.2L10.8 15.8M15.8 7.2L13.2 15.8M8.5 6H15.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-xs font-semibold tracking-wider text-zinc-950 uppercase">TALOTRACE // WORK SAMPLE</span>
+          <span class="text-[11px] text-zinc-500 hidden sm:inline">Ngo Thi Yen Nhi • Candidate Submission</span>
+        </div>
+      </a>
+
+      <!-- Quick-Jump Anchor Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-zinc-100/80 p-1 rounded-xl border border-zinc-200/70 no-print">
+        <a href="#task-01" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all">Task 01</a>
+        <a href="#task-02" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all">Task 02</a>
+        <a href="#task-03" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all">Task 03</a>
+        <a href="#task-04" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all">Task 04</a>
+        <a href="#governance" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all">Governance</a>
+      </nav>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-2 no-print">
+        <a href="talotrace_practical_work_sample_ngo_thi_yen_nhi.pdf" download="talotrace_practical_work_sample_ngo_thi_yen_nhi.pdf" type="application/pdf" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 text-xs font-medium transition-colors shadow-sm border border-zinc-200 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
+          </svg>
+          <span>Export PDF</span>
+        </a>
+        <button onclick="printDocument()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-indigo-600 text-white text-xs font-medium transition-colors shadow-sm cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>Print</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+
+    <!-- HERO HEADER SECTION -->
+    <section class="relative">
+      <div class="talo-card rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle top accent gradient line -->
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-600 via-zinc-900 to-emerald-500"></div>
+
+        <div class="flex flex-col gap-6">
+          <!-- Technical Status Badge -->
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-mono text-[11px] font-semibold tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 status-pulse"></span>
+              ROUND 1 PRACTICAL WORK SAMPLE • CANDIDATE SUBMISSION
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-600 font-mono text-[11px]">
+              GROWTH &amp; DISTRIBUTION
+            </span>
+          </div>
+
+          <!-- Title & Subtitle -->
+          <div class="space-y-3 max-w-3xl">
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-zinc-950 leading-[1.15]">
+              Digital Marketing &amp; Content Specialist
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-600 font-normal leading-relaxed">
+              Growth &amp; Distribution Assessment — Submitted by <span class="font-semibold text-zinc-950">Ngo Thi Yen Nhi</span> (Marketing Executive)
+            </p>
+          </div>
+
+          <!-- Structured Metadata Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-zinc-200/80">
+            <div class="p-3.5 rounded-xl bg-zinc-50/90 border border-zinc-200/70">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Candidate Name</div>
+              <div class="text-sm font-semibold text-zinc-950">Ngo Thi Yen Nhi</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zinc-50/90 border border-zinc-200/70">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Role</div>
+              <div class="text-sm font-semibold text-zinc-950">Marketing Executive</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zinc-50/90 border border-zinc-200/70">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Target Company</div>
+              <div class="text-sm font-semibold text-zinc-950 flex items-center gap-1.5">
+                <span>TaloTrace</span>
+                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">AI Testing</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zinc-50/90 border border-zinc-200/70">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Assessment Scope</div>
+              <div class="text-sm font-semibold text-zinc-950">Tasks 1–4 &amp; Governance</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 01 — TASK 1: FOUNDER-LED CONTENT                              -->
+    <!-- ===================================================================== -->
+    <section id="task-01" class="space-y-8 scroll-mt-24 print-section-start">
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <div class="font-mono text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">SECTION 01 // CONTENT STRATEGY</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight">Task 1 — Founder-Led Content</h2>
+        </div>
+        <span class="font-mono text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-lg border border-zinc-200">Deliverables: 1A • 1B • 1C • 1D</span>
+      </div>
+
+      <!-- Prompt Context Reference (Collapsible) -->
+      <details open class="talo-card rounded-xl group print-break-avoid">
+        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between text-xs font-mono text-zinc-600 hover:text-zinc-950 select-none">
+          <span class="flex items-center gap-2 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            BRIEF CONTEXT &amp; FOUNDER ROUGH NOTES (CLICK TO EXPAND)
+          </span>
+          <span class="text-zinc-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-zinc-100 text-sm text-zinc-600 space-y-2 bg-zinc-50/50 rounded-b-xl">
+          <p class="font-mono text-[11px] uppercase text-zinc-400">Founder Notes Input:</p>
+          <blockquote class="italic text-zinc-700 border-l-2 border-indigo-500 pl-3.5 py-1">
+            "Teams are shipping software faster, but the cost of regression testing and checking every change can still slow releases down. QA teams are often asked to do more with the same time. AI is changing what parts of the testing workflow can be assisted or automated. We are building TaloTrace around this shift. I think the interesting question is not whether AI replaces testers, but how engineering teams can use AI to improve the way they test applications."
+          </blockquote>
+        </div>
+      </details>
+
+      <!-- 1A. Authentic LinkedIn Post Mockup -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">1A</span>
+            <h3 class="font-display text-lg font-bold text-zinc-950">Founder LinkedIn Post</h3>
+          </div>
+          <span class="font-mono text-xs text-zinc-500">Authentic First-Person Voice • Live Post Preview</span>
+        </div>
+
+        <!-- Realistic LinkedIn Feed Card -->
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-zinc-200/90 shadow-md overflow-hidden">
+          <!-- Top LinkedIn Bar -->
+          <div class="px-4 py-2.5 bg-zinc-50/80 border-b border-zinc-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#0A66C2] text-white font-bold text-[11px]">in</span>
+              <span class="font-mono text-[11px] text-zinc-500">LinkedIn Feed Preview</span>
+            </div>
+            <button onclick="copyElementText('linkedin-post-body', 'LinkedIn post copied to clipboard!')" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+              <span>Copy Post</span>
+            </button>
+          </div>
+
+          <!-- Author Header -->
+          <div class="p-4 sm:p-5 pb-3 flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <!-- Founder Avatar -->
+              <div class="w-12 h-12 rounded-full bg-gradient-to-br from-zinc-900 via-indigo-950 to-indigo-700 flex items-center justify-center text-white font-display font-bold text-base shadow-inner shrink-0 ring-2 ring-indigo-100">
+                TT
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-[15px] text-zinc-950 hover:text-[#0A66C2] hover:underline cursor-pointer">Founder @ TaloTrace</span>
+                  <span class="text-xs text-zinc-400 font-medium">• 1st</span>
+                </div>
+                <p class="text-xs text-zinc-600 leading-snug">Building AI-enabled software testing workflows for engineering teams</p>
+                <div class="flex items-center gap-1 text-[11px] text-zinc-400 mt-0.5">
+                  <span>2h</span>
+                  <span>•</span>
+                  <!-- Globe Icon -->
+                  <svg class="w-3 h-3 text-zinc-400" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 1a7 7 0 100 14A7 7 0 008 1zM2.5 8a5.48 5.48 0 01.47-2.22l2.28 2.28v.94c0 .55.45 1 1 1v1.93A5.51 5.51 0 012.5 8zm8.95 3.68A1 1 0 0010.5 11h-1V9.5c0-.28-.22-.5-.5-.5H6.5V8h1c.28 0 .5-.22.5-.5v-1h1c.55 0 1-.45 1-1V4.71a5.5 5.5 0 011.45 6.97z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <span class="text-zinc-400 font-bold tracking-widest text-sm select-none">•••</span>
+          </div>
+
+          <!-- Post Body (EXACT VERBATIM TEXT FROM 1A) -->
+          <div id="linkedin-post-body" class="px-4 sm:px-5 py-2 text-[14.5px] leading-[1.62] text-zinc-900 space-y-3.5 font-normal">
+            <p>The ability to build software faster is only valuable if we can deliver it with confidence.</p>
+            <p>As engineering teams accelerate development, every new feature introduces more changes to verify, more regression tests to consider, and more decisions about release readiness.</p>
+            <p>Yet QA teams are often expected to absorb this additional workload within the same amount of time.</p>
+            <p>I believe this is where engineering leaders need to rethink productivity.</p>
+            <p>If AI helps developers produce more code, but our ability to validate that code remains unchanged, have we really improved the productivity of the team?</p>
+            <p>For me, the opportunity AI presents in software testing goes beyond automation. It invites us to reconsider how testing work is distributed and where human expertise can contribute the most.</p>
+            <p>This perspective is shaping how we're building TaloTrace.</p>
+            <p>I don't see the future of software testing as a competition between AI and testers. I see it as an opportunity to build better testing workflows around the strengths of both</p>
+          </div>
+
+          <!-- Reaction Counts Bar -->
+          <div class="px-4 sm:px-5 py-2.5 mt-2 border-b border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
+            <div class="flex items-center gap-1.5">
+              <div class="flex -space-x-1">
+                <!-- Like Icon -->
+                <span class="w-4 h-4 rounded-full bg-[#0A66C2] text-white flex items-center justify-center text-[9px] ring-1 ring-white">👍</span>
+                <!-- Celebrate Icon -->
+                <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[9px] ring-1 ring-white">👏</span>
+                <!-- Support / Insightful Icon -->
+                <span class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[9px] ring-1 ring-white">💡</span>
+              </div>
+              <span id="linkedin-like-count" class="hover:text-[#0A66C2] hover:underline cursor-pointer">148</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span>24 comments</span>
+              <span>•</span>
+              <span>19 reposts</span>
+            </div>
+          </div>
+
+          <!-- Interactive LinkedIn Action Bar -->
+          <div class="px-2 py-1.5 grid grid-cols-4 gap-1 text-xs font-semibold text-zinc-600 no-print">
+            <button id="linkedin-like-btn" onclick="toggleLinkedInLike()" class="py-2.5 px-2 rounded-lg hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" />
+              </svg>
+              <span>Like</span>
+            </button>
+            <button onclick="showToast('Comment preview active')" class="py-2.5 px-2 rounded-lg hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+              <span>Comment</span>
+            </button>
+            <button onclick="showToast('Repost ready')" class="py-2.5 px-2 rounded-lg hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" />
+              </svg>
+              <span>Repost</span>
+            </button>
+            <button onclick="copyElementText('linkedin-post-body', 'Post text copied to share!')" class="py-2.5 px-2 rounded-lg hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+              <span>Send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B. Alternative Opening Hooks -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">1B</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Alternative Opening Hooks</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Hook 1 Card -->
+          <div class="talo-card rounded-2xl p-6 flex flex-col justify-between gap-4 border-l-4 border-l-indigo-600">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-indigo-600 uppercase">Hook 1 — Leadership &amp; Productivity</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">19 words</span>
+              </div>
+              <p class="text-base font-semibold text-zinc-950 leading-relaxed">
+                Are we measuring engineering productivity by how much code we produce, or by how confidently we can release it?
+              </p>
+            </div>
+          </div>
+
+          <!-- Hook 2 Card -->
+          <div class="talo-card rounded-2xl p-6 flex flex-col justify-between gap-4 border-l-4 border-l-emerald-600">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-emerald-700 uppercase">Hook 2 — Technology &amp; Human Expertise</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">23 words</span>
+              </div>
+              <p class="text-base font-semibold text-zinc-950 leading-relaxed">
+                The most interesting opportunity for AI in software testing is not replacing human expertise, but reconsidering where that expertise creates the most value.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C. Content Repurposing -->
+      <div class="space-y-5 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">1C</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Content Repurposing</h3>
+        </div>
+
+        <!-- Intro Paragraph -->
+        <div class="talo-card rounded-xl p-5 bg-white text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+          I would build on the central idea — rethinking engineering productivity — rather than simply repackaging the LinkedIn post. Each format would give the audience a different way to engage with that idea.
+        </div>
+
+        <!-- 3-Column Grid of Format Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- 01. Founder-led Short Video -->
+          <div class="talo-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70">01. Founder-led Short Video</span>
+                <span class="font-mono text-[11px] text-zinc-400">60–90s</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-zinc-950 leading-snug">
+                Topic: Are We Measuring Engineering Productivity the Right Way?
+              </h4>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                A 60–90-second video in which the founder explains why faster development does not necessarily mean faster, more reliable releases when testing capacity stays the same.
+              </p>
+            </div>
+            <div class="space-y-2.5 pt-3 border-t border-zinc-100 text-xs">
+              <div class="p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/70">
+                <span class="font-mono font-semibold text-zinc-900 block mb-0.5">Audience:</span>
+                <span class="text-zinc-600">CTOs, Engineering Managers and Technical Founders.</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-indigo-50/50 border border-indigo-100">
+                <span class="font-mono font-semibold text-indigo-900 block mb-0.5">Intended action:</span>
+                <span class="text-zinc-700">Reflect on how the team measures productivity and join the discussion.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02. Educational LinkedIn Carousel -->
+          <div class="talo-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">02. Educational LinkedIn Carousel</span>
+                <span class="font-mono text-[11px] text-zinc-400">PDF / Slides</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-zinc-950 leading-snug">
+                Topic: 3 Questions Engineering Teams Should Ask Before Introducing AI into Their Testing Workflow
+              </h4>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                A practical carousel that helps teams spot testing bottlenecks, consider where AI assistance may help and identify where human judgment is still needed.
+              </p>
+            </div>
+            <div class="space-y-2.5 pt-3 border-t border-zinc-100 text-xs">
+              <div class="p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/70">
+                <span class="font-mono font-semibold text-zinc-900 block mb-0.5">Audience:</span>
+                <span class="text-zinc-600">QA Leads, QA Engineers, Automation Engineers and Developers.</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-50/50 border border-emerald-100">
+                <span class="font-mono font-semibold text-emerald-900 block mb-0.5">Intended action:</span>
+                <span class="text-zinc-700">Save the framework and use the questions in a team discussion.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03. Technical Creator Discussion -->
+          <div class="talo-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-zinc-900 text-white">03. Technical Creator Discussion</span>
+                <span class="font-mono text-[11px] text-zinc-400">Collab</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-zinc-950 leading-snug">
+                Topic: AI in Software Testing: What Should We Automate, and What Should We Keep Human?
+              </h4>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                A conversation between the founder and a technical creator about which parts of software testing may benefit from AI, where its limitations are, and when testers need to stay involved.
+              </p>
+            </div>
+            <div class="space-y-2.5 pt-3 border-t border-zinc-100 text-xs">
+              <div class="p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/70">
+                <span class="font-mono font-semibold text-zinc-900 block mb-0.5">Audience:</span>
+                <span class="text-zinc-600">QA professionals, Automation Engineers, Developers and Engineering Managers.</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-zinc-100/80 border border-zinc-200">
+                <span class="font-mono font-semibold text-zinc-900 block mb-0.5">Intended action:</span>
+                <span class="text-zinc-700">Learn more about AI-assisted testing, visit the TaloTrace website and register for a trial if one is available.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Closing Summary Paragraph -->
+        <div class="talo-card rounded-xl p-5 bg-zinc-50/90 border border-zinc-200/90 text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+          The three formats serve different purposes: sharing the founder's point of view, giving teams something practical to use, and bringing the discussion into the QA community.
+        </div>
+      </div>
+
+      <!-- 1D. Pre-Publication Verification Checklist -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">1D</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Pre-Publication Verification Checklist</h3>
+        </div>
+
+        <div class="talo-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950 text-white font-mono text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 sm:px-5 w-48">Verification area</th>
+                  <th class="py-3.5 px-4 sm:px-5 w-44">Responsible team</th>
+                  <th class="py-3.5 px-4 sm:px-5">Questions to confirm</th>
+                  <th class="py-3.5 px-4 sm:px-5">Purpose</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 text-sm text-zinc-700">
+                <tr class="hover:bg-zinc-50/80 align-top">
+                  <td class="py-4 px-4 sm:px-5 font-semibold text-zinc-950">01. Customer Pain Points</td>
+                  <td class="py-4 px-4 sm:px-5">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-medium border border-indigo-200/70">Engineering</span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed">What are the five most common challenges QA engineers and software testers face as development becomes faster? Could you rate the severity of each challenge on a scale of 1–10 based on your practical experience?</td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed text-zinc-600">Identify the most significant pain points of our target audience and develop content around real challenges rather than assumptions.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/80 align-top">
+                  <td class="py-4 px-4 sm:px-5 font-semibold text-zinc-950">02. Product Capabilities</td>
+                  <td class="py-4 px-4 sm:px-5">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-mono text-xs font-medium border border-emerald-200/70">Product &amp; Engineering</span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed">Which testing tasks can TaloTrace currently support or automate? Which tasks still require human involvement or decision-making?</td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed text-zinc-600">Understand where TaloTrace provides the most value and communicate relevant benefits to the right audience.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/80 align-top">
+                  <td class="py-4 px-4 sm:px-5 font-semibold text-zinc-950">03. Product Limitations</td>
+                  <td class="py-4 px-4 sm:px-5">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-medium border border-indigo-200/70">Engineering</span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed">In which situations does AI-assisted testing still require human review? Are there any product limitations or conditions that Marketing should be aware of?</td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed text-zinc-600">Avoid overpromising, set realistic expectations before users experience the product, and attract customers whose needs align with its actual capabilities.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/80 align-top">
+                  <td class="py-4 px-4 sm:px-5 font-semibold text-zinc-950">04. Practical Evidence</td>
+                  <td class="py-4 px-4 sm:px-5">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-mono text-xs font-medium border border-emerald-200/70">Product &amp; Engineering</span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed">Based on our internal experience using TaloTrace, are there any practical examples or demos that demonstrate how AI has improved the testing workflow? Which of these examples can we share publicly?</td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed text-zinc-600">Use first-hand product experience to better understand customer challenges, identify tangible benefits and support marketing messages with practical evidence rather than general claims.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/80 align-top">
+                  <td class="py-4 px-4 sm:px-5 font-semibold text-zinc-950">05. Trial Availability</td>
+                  <td class="py-4 px-4 sm:px-5">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-800 font-mono text-xs font-medium border border-zinc-200">Product</span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed">Is the trial currently available? What steps should users follow to register and start using TaloTrace?</td>
+                  <td class="py-4 px-4 sm:px-5 leading-relaxed text-zinc-600">Ensure that our calls to action are accurate and that interested users can move smoothly from content to product experience.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 02 — TASK 2: CREATOR AND UGC PROGRAMME                        -->
+    <!-- ===================================================================== -->
+    <section id="task-02" class="space-y-8 scroll-mt-24 print-section-start">
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <div class="font-mono text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">SECTION 02 // TECHNICAL CREATORS &amp; UGC</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight">Task 2 — Creator and UGC Programme</h2>
+        </div>
+        <span class="font-mono text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-lg border border-zinc-200">Deliverables: 2A • 2B • 2C • 2D</span>
+      </div>
+
+      <!-- 2A. Creator Evaluation & Prioritisation -->
+      <div class="space-y-6">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">2A</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Creator Evaluation &amp; Prioritisation</h3>
+        </div>
+
+        <!-- Evaluation Approach + Weighted Criteria Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break-avoid">
+          <div class="lg:col-span-5 talo-card rounded-2xl p-6 space-y-4">
+            <div class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600">Evaluation approach</div>
+            <p class="text-sm text-zinc-700 leading-relaxed">
+              I would not choose a creator based on follower count alone. I would look at how closely their audience matches the people TaloTrace needs to reach, what that audience uses the platform for, and whether the creator can explain a technical product clearly.
+            </p>
+            <p class="text-sm text-zinc-700 leading-relaxed">
+              I would use the following weights to guide the decision. Because the brief does not provide complete performance data for every creator, I would use the criteria qualitatively rather than assign scores that the available information cannot support.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 talo-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-zinc-950 text-white font-mono text-xs uppercase tracking-wider">
+                    <th class="py-3 px-4">Evaluation criteria</th>
+                    <th class="py-3 px-4 w-28">Weight</th>
+                    <th class="py-3 px-4">What I would assess</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-200 text-xs sm:text-sm text-zinc-700">
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Audience Relevance</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-indigo-600">25%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full w-full"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Does the creator reach our intended users and potential customers?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Platform &amp; User Intent</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-indigo-600">20%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-indigo-500 h-full w-4/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Does user behaviour on the platform support product discovery, education or evaluation?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Technical Credibility</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-indigo-600">15%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-indigo-400 h-full w-3/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Does the creator have relevant expertise and credibility within the target community?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Content Quality &amp; Format</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span>10%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-zinc-600 h-full w-2/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Can the content communicate the product's value clearly and practically?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Cost Efficiency</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span>10%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-zinc-600 h-full w-2/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Is the investment reasonable considering the audience and deliverables?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Content Usage Rights &amp; Scalability</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span>10%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-zinc-600 h-full w-2/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Can we reuse the content across other marketing channels and campaigns?</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-zinc-950">Tracking &amp; Measurement</td>
+                    <td class="py-3 px-4 font-mono">
+                      <div class="flex items-center gap-2">
+                        <span>10%</span>
+                        <div class="w-12 h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="bg-zinc-600 h-full w-2/5"></div></div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">Can we measure the creator's contribution to trial registrations and paid subscriptions?</td>
+                  </tr>
+                  <tr class="bg-zinc-50 font-bold text-zinc-950">
+                    <td class="py-3 px-4">Total</td>
+                    <td class="py-3 px-4 font-mono text-indigo-600">100%</td>
+                    <td class="py-3 px-4"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Creator Ranking Cards -->
+        <div class="space-y-4">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">Creator ranking</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- 01. Creator A -->
+            <div class="talo-card rounded-2xl p-6 space-y-4 border-t-4 border-t-emerald-500 print-break-avoid">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="font-display font-bold text-base text-zinc-950">01. Creator A — QA YouTuber</h4>
+                  <div class="font-mono text-xs text-zinc-500 mt-1">Budget: $650</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-semibold">Highest priority</span>
+              </div>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><span class="font-semibold text-zinc-950">Audience:</span> 62% relevant audience, with an estimated 2,170 relevant views per typical video.</p>
+                <p>YouTube is a good fit for technical audiences who look for tutorials, walkthroughs and practical product demonstrations.</p>
+                <p>The package includes one tutorial and two short clips. The content could also be reused in future campaigns if the additional usage rights cover the intended platforms and formats.</p>
+                <p><span class="font-semibold text-zinc-950">Measurement:</span> Tracked links or codes are already supported.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-sm text-zinc-800">
+                <span class="font-semibold text-emerald-900">Decision:</span> Choose Creator A for the first pilot. Start with the $650 package, then consider the extra $300 for 90-day paid usage rights only after reviewing the content's organic performance and confirming the licence terms.
+              </div>
+            </div>
+
+            <!-- 02. Creator C -->
+            <div class="talo-card rounded-2xl p-6 space-y-4 border-t-4 border-t-indigo-500 print-break-avoid">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="font-display font-bold text-base text-zinc-950">02. Creator C — Automation Educator</h4>
+                  <div class="font-mono text-xs text-zinc-500 mt-1">Budget: $250</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-[11px] font-semibold">Second priority</span>
+              </div>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><span class="font-semibold text-zinc-950">Audience:</span> 55% relevant audience with strong technical engagement.</p>
+                <p>LinkedIn can help reach professionals who follow technical discussions and practical demonstrations, although the brief does not provide enough information about audience seniority or buying influence.</p>
+                <p><span class="font-semibold text-zinc-950">Cost:</span> Low investment for two content assets, with 60-day organic reposting rights.</p>
+                <p><span class="font-semibold text-zinc-950">Consideration:</span> I would first check audience seniority, how followers engage with product-related content and whether tracking can be set up.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200/80 text-sm text-zinc-800">
+                <span class="font-semibold text-indigo-900">Decision:</span> Keep Creator C as the next option. Reassess after the first pilot and confirm tracking and any additional usage rights before committing.
+              </div>
+            </div>
+
+            <!-- 03. Creator D -->
+            <div class="talo-card rounded-2xl p-6 space-y-4 border-t-4 border-t-amber-500 print-break-avoid">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="font-display font-bold text-base text-zinc-950">03. Creator D — QA Community Organiser</h4>
+                  <div class="font-mono text-xs text-zinc-500 mt-1">Budget: $200</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-mono text-[11px] font-semibold">Conditional opportunity</span>
+              </div>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><span class="font-semibold text-zinc-950">Audience:</span> Access to a specialised QA and automation community.</p>
+                <p>A sponsored session could create direct discussion with QA professionals and provide useful feedback about their testing workflows.</p>
+                <p><span class="font-semibold text-zinc-950">Consideration:</span> Attendance is not guaranteed, public reach is unclear and the session is subject to moderator approval and community rules.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-sm text-zinc-800">
+                <span class="font-semibold text-amber-900">Decision:</span> Keep this as a small community experiment, but only proceed after checking previous attendance, moderator approval and a way to capture follow-up interest.
+              </div>
+            </div>
+
+            <!-- 04. Creator B -->
+            <div class="talo-card rounded-2xl p-6 space-y-4 border-t-4 border-t-zinc-400 print-break-avoid">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="font-display font-bold text-base text-zinc-950">04. Creator B — General Tech Influencer</h4>
+                  <div class="font-mono text-xs text-zinc-500 mt-1">Budget: $1,200</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200 font-mono text-[11px] font-semibold">Lowest priority</span>
+              </div>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><span class="font-semibold text-zinc-950">Audience:</span> Large following but only 12% audience relevance.</p>
+                <p>At the estimated 1,080 relevant views per typical video, the cost is about $1.11 per relevant view, compared with about $0.30 for Creator A.</p>
+                <p><span class="font-semibold text-zinc-950">Content limitations:</span> One short sponsored integration with no paid advertising usage rights.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-zinc-100/80 border border-zinc-200 text-sm text-zinc-800">
+                <span class="font-semibold text-zinc-950">Decision:</span> Do not prioritise this creator for the current campaign. The larger audience does not make up for the low relevance, higher cost per relevant view and lack of paid usage rights.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B. Pilot Selection & Outreach Message -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">2B</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Pilot Selection &amp; Outreach Message</h3>
+        </div>
+
+        <!-- Pilot Selection Summary Banner -->
+        <div class="talo-card rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-indigo-50/70 via-white to-emerald-50/50 border-indigo-200/80">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="font-mono text-xs font-semibold text-indigo-600 uppercase">Selected creator: Creator A — QA YouTuber</div>
+              <div class="text-sm font-semibold text-zinc-950">Proposed collaboration:</div>
+              <ul class="text-sm text-zinc-700 space-y-1 pt-1">
+                <li>• Initial budget: $650.</li>
+                <li>• Deliverables: One tutorial video and two short clips.</li>
+                <li>• Optional investment: $300 for 90-day paid usage rights, subject to initial campaign performance and agreed licensing terms.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outreach Email Composer Window -->
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-zinc-200 shadow-md overflow-hidden">
+          <!-- Window Top Bar -->
+          <div class="px-4 py-3 bg-zinc-950 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="font-mono text-xs text-zinc-400 ml-2">Outreach Composer — Direct Email</span>
+            </div>
+            <button onclick="copyElementText('outreach-message-body', 'Outreach message copied!')" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-indigo-600 text-white text-xs font-medium transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+              <span>Copy Message</span>
+            </button>
+          </div>
+          <!-- Email Headers -->
+          <div class="px-5 py-3 bg-zinc-50 border-b border-zinc-200/80 space-y-1.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-zinc-400 w-16">To:</span>
+              <span class="font-medium text-zinc-800">[Creator Name] &lt;creator@qachannel.dev&gt;</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-zinc-400 w-16">Subject:</span>
+              <span class="font-semibold text-zinc-950">Partnership inquiry: TaloTrace x [Creator Name]</span>
+            </div>
+          </div>
+          <!-- Email Body (EXACT VERBATIM TEXT) -->
+          <div id="outreach-message-body" class="p-5 sm:p-6 text-sm sm:text-[15px] text-zinc-800 leading-relaxed space-y-3.5 font-normal">
+            <p>Hi [Creator Name],</p>
+            <p>I'm reaching out from TaloTrace, an AI-powered software testing product for engineering teams. You can learn more about us at <a href="https://talotrace.ai/" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 hover:text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition-colors">https://talotrace.ai/</a>.</p>
+            <p>Your practical QA tutorials are a good fit for the audience we're trying to reach. I think your perspective could help software teams understand where AI may be useful in their day-to-day testing work.</p>
+            <p>We'd be interested in a hands-on tutorial and two short clips based on your actual experience with TaloTrace. We'd want the content to be useful to your audience, rather than a scripted product promotion.</p>
+            <p>We're proposing a $650 paid collaboration, with the possibility of extending the partnership through paid content usage.</p>
+            <p>Would you be open to trying the product and discussing a content angle that would be useful for your viewers?</p>
+            <p>Best,</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2C. One-Page Creator Brief -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">2C</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">One-Page Creator Brief</h3>
+        </div>
+
+        <div class="talo-card rounded-2xl overflow-hidden">
+          <!-- Brief Document Header -->
+          <div class="p-6 bg-zinc-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-indigo-400">CREATOR BRIEF SPECIFICATION</div>
+              <h4 class="font-display text-xl font-bold">Campaign: Rethinking Software Testing with AI</h4>
+              <p class="text-xs sm:text-sm text-zinc-300">Creator: Creator A — QA YouTuber</p>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 font-mono text-xs text-emerald-400">
+              Budget: $650 + optional $300 for paid usage rights.
+            </div>
+          </div>
+
+          <!-- 2-Column Specification Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-100 border-b border-zinc-200 font-mono text-xs uppercase text-zinc-600">
+                  <th class="py-3 px-5 w-56">Brief item</th>
+                  <th class="py-3 px-5">Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 text-sm text-zinc-700">
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Audience</td>
+                  <td class="py-3.5 px-5">QA engineers, software testers, automation engineers and developers.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Content Angle</td>
+                  <td class="py-3.5 px-5">Can AI Fit Into Your Everyday Testing Workflow? — A hands-on experience with TaloTrace from a QA professional's perspective.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Deliverables</td>
+                  <td class="py-3.5 px-5">1 YouTube tutorial and 2 short video clips.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Key Message</td>
+                  <td class="py-3.5 px-5">Explore how TaloTrace can support everyday software testing, highlighting practical value through authentic product experience.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Call to Action</td>
+                  <td class="py-3.5 px-5">Visit the TaloTrace website and register for a trial, subject to trial availability.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Timeline</td>
+                  <td class="py-3.5 px-5">Week 1: Product experience and content planning. Week 2: Production and review. Week 3: Publication.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Disclosure</td>
+                  <td class="py-3.5 px-5">Clearly disclose the paid partnership in all sponsored content.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Review &amp; Approval</td>
+                  <td class="py-3.5 px-5">Marketing reviews content direction and messaging. Product and Engineering verify technical claims and demonstrations. Final approval before publication.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Tracking</td>
+                  <td class="py-3.5 px-5">Dedicated UTM links and creator-specific tracking code. Monitor clicks, trial registrations, paid conversions and collected revenue.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Usage Rights to Clarify</td>
+                  <td class="py-3.5 px-5">Confirm which videos are covered, permitted advertising platforms (YouTube, Meta, TikTok and LinkedIn), editing rights, organic reposting rights and the start date of the 90-day paid usage period.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Brief Footer Note -->
+          <div class="px-5 py-3.5 bg-amber-50/70 border-t border-amber-200/70 text-xs sm:text-sm text-amber-950">
+            Note: The proposed timeline is subject to agreement with the creator. Product access and trial availability must be confirmed before production.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D. Risk Management -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">2D</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Risk Management</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Risk 01 -->
+          <div class="talo-card rounded-2xl p-6 space-y-3 border-l-4 border-l-rose-500">
+            <div class="font-mono text-xs font-semibold text-rose-600 uppercase">Risk 01</div>
+            <h4 class="font-semibold text-sm sm:text-base text-zinc-950 leading-snug">
+              01. Misleading product claims — Inaccurate demonstrations or exaggerated benefits could create unrealistic customer expectations and damage brand credibility.
+            </h4>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-sm text-zinc-700 leading-relaxed">
+              <span class="font-mono text-xs font-semibold text-zinc-950 block mb-1">How I would manage it:</span>
+              Give the creator sufficient time to experience the product. Have Product and Engineering verify technical claims and demonstrations before publication, while ensuring clear sponsorship disclosure.
+            </div>
+          </div>
+
+          <!-- Risk 02 -->
+          <div class="talo-card rounded-2xl p-6 space-y-3 border-l-4 border-l-amber-500">
+            <div class="font-mono text-xs font-semibold text-amber-600 uppercase">Risk 02</div>
+            <h4 class="font-semibold text-sm sm:text-base text-zinc-950 leading-snug">
+              02. Inefficient marketing investment — High video views may not translate into qualified trials or paid subscriptions. Unclear usage rights could also limit future campaign opportunities.
+            </h4>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-sm text-zinc-700 leading-relaxed">
+              <span class="font-mono text-xs font-semibold text-zinc-950 block mb-1">How I would manage it:</span>
+              Review audience demographics and previous sponsored content performance. Confirm deliverables, tracking and usage rights before committing budget. Evaluate initial organic performance before investing in paid content usage.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 03 — TASK 3: PAID MEDIA PERFORMANCE REVIEW                    -->
+    <!-- ===================================================================== -->
+    <section id="task-03" class="space-y-8 scroll-mt-24 print-section-start">
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <div class="font-mono text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">SECTION 03 // ACQUISITION ANALYTICS &amp; BUDGETING</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight">Task 3 — Paid Media Performance Review</h2>
+        </div>
+        <span class="font-mono text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-lg border border-zinc-200">Deliverables: 3A • 3B • 3C • 3D</span>
+      </div>
+
+      <!-- 3A. Paid Media Performance Analysis -->
+      <div class="space-y-5 print-break-avoid">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">3A</span>
+            <h3 class="font-display text-lg font-bold text-zinc-950">Paid Media Performance Analysis</h3>
+          </div>
+          <span class="font-mono text-xs text-zinc-500">30-Day Cohort Unit Economics</span>
+        </div>
+
+        <!-- Exact Financial Data Table -->
+        <div class="talo-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950 text-white font-mono text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Channel</th>
+                  <th class="py-3.5 px-5">CPC</th>
+                  <th class="py-3.5 px-5">Click-to-Trial</th>
+                  <th class="py-3.5 px-5">Trial-to-Paid</th>
+                  <th class="py-3.5 px-5">CAC</th>
+                  <th class="py-3.5 px-5">Revenue / Spend</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 font-mono text-sm">
+                <tr class="hover:bg-zinc-50">
+                  <td class="py-3.5 px-5 font-sans font-semibold text-zinc-950">Google Ads</td>
+                  <td class="py-3.5 px-5 text-zinc-700">$2.00</td>
+                  <td class="py-3.5 px-5 text-zinc-700">10.00%</td>
+                  <td class="py-3.5 px-5 text-zinc-700">11.11%</td>
+                  <td class="py-3.5 px-5 font-semibold text-emerald-700">$180.00</td>
+                  <td class="py-3.5 px-5 text-zinc-700">0.83x</td>
+                </tr>
+                <tr class="hover:bg-zinc-50">
+                  <td class="py-3.5 px-5 font-sans font-semibold text-zinc-950">LinkedIn Ads</td>
+                  <td class="py-3.5 px-5 text-zinc-700">$5.00</td>
+                  <td class="py-3.5 px-5 font-semibold text-indigo-600">15.00%</td>
+                  <td class="py-3.5 px-5 font-semibold text-indigo-600">19.05%</td>
+                  <td class="py-3.5 px-5 font-semibold text-emerald-700">$175.00</td>
+                  <td class="py-3.5 px-5 font-semibold text-emerald-700">0.86x</td>
+                </tr>
+                <tr class="hover:bg-zinc-50">
+                  <td class="py-3.5 px-5 font-sans font-semibold text-zinc-950">Meta Ads</td>
+                  <td class="py-3.5 px-5 text-zinc-700">$0.75</td>
+                  <td class="py-3.5 px-5 text-rose-600">4.00%</td>
+                  <td class="py-3.5 px-5 text-rose-600">4.17%</td>
+                  <td class="py-3.5 px-5 font-semibold text-rose-600">$450.00</td>
+                  <td class="py-3.5 px-5 text-rose-600">0.33x</td>
+                </tr>
+                <tr class="hover:bg-zinc-50">
+                  <td class="py-3.5 px-5 font-sans font-semibold text-zinc-950">Creator Campaign</td>
+                  <td class="py-3.5 px-5 text-zinc-700">$2.00</td>
+                  <td class="py-3.5 px-5 text-zinc-700">10.00%</td>
+                  <td class="py-3.5 px-5 text-zinc-700">10.00%</td>
+                  <td class="py-3.5 px-5 text-zinc-800">$200.00</td>
+                  <td class="py-3.5 px-5 text-zinc-700">0.75x</td>
+                </tr>
+                <tr class="bg-zinc-100/90 font-bold text-zinc-950">
+                  <td class="py-3.5 px-5 font-sans">Overall</td>
+                  <td class="py-3.5 px-5">$1.78</td>
+                  <td class="py-3.5 px-5">8.05%</td>
+                  <td class="py-3.5 px-5">10.83%</td>
+                  <td class="py-3.5 px-5">$203.85</td>
+                  <td class="py-3.5 px-5">0.74x</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B. Performance Interpretation -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">3B</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Performance Interpretation</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- What looks promising -->
+          <div class="talo-card rounded-2xl p-6 space-y-3 border-t-4 border-t-emerald-500">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h4 class="font-display font-bold text-base text-zinc-950">What looks promising</h4>
+            </div>
+            <div class="space-y-3 text-sm text-zinc-700 leading-relaxed">
+              <p><span class="font-semibold text-zinc-950">Google Ads:</span> Generated the most trials (45) and paid conversions (5), with a CAC of $180. It is currently the largest source of paid customers in this dataset.</p>
+              <p><span class="font-semibold text-zinc-950">LinkedIn Ads:</span> Had the highest CPC ($5), but also the strongest click-to-trial and trial-to-paid rates, resulting in the lowest CAC ($175). This suggests the traffic is relatively well matched, although the sample is still small.</p>
+              <p><span class="font-semibold text-zinc-950">Creator campaign:</span> Recorded a $200 CAC, slightly below the overall average of $203.85. It also produced content that may have value beyond the initial campaign, depending on usage rights and performance.</p>
+            </div>
+          </div>
+
+          <!-- What needs investigation -->
+          <div class="talo-card rounded-2xl p-6 space-y-3 border-t-4 border-t-amber-500">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <h4 class="font-display font-bold text-base text-zinc-950">What needs investigation</h4>
+            </div>
+            <div class="space-y-3 text-sm text-zinc-700 leading-relaxed">
+              <p>Meta Ads brought in the most clicks (600) at the lowest CPC ($0.75), but only one paid customer. Before spending more, I would check whether the audience, ad promise, landing page and trial experience are aligned. I would also review the quality and activation of the 24 trial registrations.</p>
+            </div>
+          </div>
+
+          <!-- What I would not conclude -->
+          <div class="talo-card rounded-2xl p-6 space-y-3 border-t-4 border-t-zinc-700">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+              <h4 class="font-display font-bold text-base text-zinc-950">What I would not conclude</h4>
+            </div>
+            <div class="space-y-3 text-sm text-zinc-700 leading-relaxed">
+              <p>With only 13 paid conversions in 30 days, I would not call any channel a long-term winner yet. The revenue figure is also based on first subscription payments, not customer lifetime value. Before judging profitability, I would want to understand retention, recurring revenue and how long it takes to recover acquisition costs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C. Next Budget Allocation ($3,000 Test Budget) -->
+      <div class="space-y-5 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">3C</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Next Budget Allocation</h3>
+        </div>
+
+        <!-- Horizontal Segmented Budget Bar -->
+        <div class="talo-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="font-semibold text-zinc-900">PROPOSED $3,000 TEST ALLOCATION MIX</span>
+            <span class="text-zinc-500">100% Allocated</span>
+          </div>
+          <div class="w-full h-4 rounded-full overflow-hidden flex gap-0.5 bg-zinc-100">
+            <div class="bg-indigo-600 h-full" style="width: 36.67%" title="Google Ads: $1,100 (36.7%)"></div>
+            <div class="bg-sky-500 h-full" style="width: 26.67%" title="LinkedIn Ads: $800 (26.7%)"></div>
+            <div class="bg-emerald-500 h-full" style="width: 21.67%" title="Creator A: $650 (21.7%)"></div>
+            <div class="bg-amber-400 h-full" style="width: 10.00%" title="Creator content usage rights: $300 (10.0%)"></div>
+            <div class="bg-zinc-400 h-full" style="width: 5.00%" title="Meta Ads: $150 (5.0%)"></div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs font-mono text-zinc-600 pt-1">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span>Google ($1,100)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>LinkedIn ($800)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Creator A ($650)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Usage Rights ($300)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-400"></span>Meta Retargeting ($150)</span>
+          </div>
+        </div>
+
+        <!-- Allocation Table -->
+        <div class="talo-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950 text-white font-mono text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Channel / Experiment</th>
+                  <th class="py-3.5 px-5 w-32">Budget</th>
+                  <th class="py-3.5 px-5">Decision &amp; Rationale</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 text-sm text-zinc-700">
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Google Ads</td>
+                  <td class="py-3.5 px-5 font-mono font-semibold text-indigo-600">$1,100</td>
+                  <td class="py-3.5 px-5">Continue. Prioritise high-intent keywords and optimise campaigns based on paid conversions.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">LinkedIn Ads</td>
+                  <td class="py-3.5 px-5 font-mono font-semibold text-sky-600">$800</td>
+                  <td class="py-3.5 px-5">Continue. Refine audience targeting and test different messages for technical users and decision-makers.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Creator A</td>
+                  <td class="py-3.5 px-5 font-mono font-semibold text-emerald-600">$650</td>
+                  <td class="py-3.5 px-5">Test. Produce practical product education content targeting relevant technical audiences.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Creator content usage rights</td>
+                  <td class="py-3.5 px-5 font-mono font-semibold text-amber-600">$300</td>
+                  <td class="py-3.5 px-5">Conditional investment. Purchase paid usage rights if initial organic performance is promising.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-3.5 px-5 font-semibold text-zinc-950">Meta Ads</td>
+                  <td class="py-3.5 px-5 font-mono font-semibold text-zinc-600">$150</td>
+                  <td class="py-3.5 px-5">Retest. Pause existing prospecting campaigns and run a small retargeting experiment using creator content, subject to usage rights and sufficient audience size.</td>
+                </tr>
+                <tr class="bg-zinc-100/90 font-bold text-zinc-950">
+                  <td class="py-3.5 px-5">Total</td>
+                  <td class="py-3.5 px-5 font-mono text-indigo-700">$3,000</td>
+                  <td class="py-3.5 px-5 font-mono">100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Exact Rationale Paragraphs -->
+        <div class="talo-card rounded-2xl p-6 space-y-3 text-sm sm:text-[15px] text-zinc-700 leading-relaxed bg-zinc-50/70">
+          <p>
+            I would keep most of the budget behind Google and LinkedIn because both have generated paid customers at the lowest CACs in this dataset. I would use the creator budget to test whether practical product education can bring in qualified users and create assets worth reusing.
+          </p>
+          <p>
+            The $300 for usage rights and $150 for Meta retargeting are conditional, not automatic commitments. I would release that spend only if the creator content performs well organically, the licence covers the planned placements and the retargeting audience is large enough. Otherwise, I would move the budget to Google or LinkedIn based on the next round of conversion data.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3D. Measurement & Attribution Checks -->
+      <div class="space-y-4 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">3D</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Measurement &amp; Attribution Checks</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="talo-card rounded-2xl p-6 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-semibold">01. Tracking accuracy</span>
+            <p class="text-sm text-zinc-700 leading-relaxed pt-1">
+              Verify UTM parameters, conversion events and creator tracking links. Test the complete journey from ad click to trial registration and successful payment.
+            </p>
+          </div>
+          <div class="talo-card rounded-2xl p-6 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-semibold">02. Conversion attribution</span>
+            <p class="text-sm text-zinc-700 leading-relaxed pt-1">
+              Use a consistent attribution model and conversion window across channels. Cross-check advertising platform reports against product and subscription data to avoid duplicate conversions.
+            </p>
+          </div>
+          <div class="talo-card rounded-2xl p-6 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-semibold">03. Customer quality and revenue</span>
+            <p class="text-sm text-zinc-700 leading-relaxed pt-1">
+              Track trial activation, trial-to-paid conversion and actual subscription payments by acquisition source. Allow sufficient time for trial users to convert before evaluating CAC and increasing budgets.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 04 — TASK 4: REPORTING & OPERATING RHYTHM                     -->
+    <!-- ===================================================================== -->
+    <section id="task-04" class="space-y-8 scroll-mt-24 print-section-start">
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <div class="font-mono text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">SECTION 04 // OPERATIONS &amp; CADENCE</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight">Task 4 — Reporting &amp; Operating Rhythm</h2>
+        </div>
+        <span class="font-mono text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-lg border border-zinc-200">Deliverables: 4A • 4B</span>
+      </div>
+
+      <!-- 4A. Weekly Reporting Structure -->
+      <div class="space-y-5 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">A</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Weekly Reporting Structure</h3>
+        </div>
+
+        <div class="talo-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950 text-white font-mono text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-5 w-48">Activity</th>
+                  <th class="py-3.5 px-5">Performance metrics</th>
+                  <th class="py-3.5 px-5">Business outcomes</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 text-sm text-zinc-700">
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-4 px-5 font-semibold text-zinc-950">Founder-led Content</td>
+                  <td class="py-4 px-5">Published posts, reach, engagement, audience relevance and website visits.</td>
+                  <td class="py-4 px-5">Trials, paid conversions and collected revenue, where attribution is available.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-4 px-5 font-semibold text-zinc-950">Creator &amp; UGC</td>
+                  <td class="py-4 px-5">Views, watch time, engagement, tracked clicks and collaboration costs.</td>
+                  <td class="py-4 px-5">Trials, paid conversions, CAC and collected revenue.</td>
+                </tr>
+                <tr class="hover:bg-zinc-50 align-top">
+                  <td class="py-4 px-5 font-semibold text-zinc-950">Paid Media</td>
+                  <td class="py-4 px-5">Spend, CTR, CPC and landing page conversion rate.</td>
+                  <td class="py-4 px-5">Trials, cost per trial, trial-to-paid rate, CAC and collected revenue.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Explanation + 3-Question Decision Framework -->
+        <div class="talo-card rounded-2xl p-6 space-y-5">
+          <div class="space-y-3 text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+            <p>
+              I would review weekly channel results alongside product and billing data, using UTMs, creator-specific links and website analytics to connect activity to trials, paid conversions and payments. I would also check for duplicate conversions before comparing channel performance.
+            </p>
+            <p class="font-medium text-zinc-900">
+              Each report would answer three questions: What worked? What did we learn? What should we change next week?
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+              <div class="font-mono text-[11px] font-semibold text-emerald-700 uppercase mb-1">Question 01</div>
+              <div class="font-display font-bold text-sm text-zinc-950">What worked?</div>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+              <div class="font-mono text-[11px] font-semibold text-indigo-700 uppercase mb-1">Question 02</div>
+              <div class="font-display font-bold text-sm text-zinc-950">What did we learn?</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-100 border border-zinc-200">
+              <div class="font-mono text-[11px] font-semibold text-zinc-700 uppercase mb-1">Question 03</div>
+              <div class="font-display font-bold text-sm text-zinc-950">What should we change next week?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4B. Weekly Planning & Review Routine -->
+      <div class="space-y-5 print-break-avoid">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">B</span>
+          <h3 class="font-display text-lg font-bold text-zinc-950">Weekly Planning &amp; Review Routine</h3>
+        </div>
+
+        <!-- Split Operating Cadence Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-5 talo-card rounded-2xl p-6 space-y-3 border-t-4 border-t-indigo-600">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-indigo-600 uppercase">Schedule Block 01</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">20%</span>
+            </div>
+            <h4 class="font-display font-bold text-base text-zinc-950">Monday — Review &amp; Planning (20%)</h4>
+            <p class="text-sm text-zinc-700 leading-relaxed">
+              Review performance, identify conversion bottlenecks, optimise campaigns, align priorities with the founder and plan the week.
+            </p>
+          </div>
+
+          <div class="md:col-span-7 talo-card rounded-2xl p-6 space-y-3 border-t-4 border-t-emerald-600">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-emerald-700 uppercase">Schedule Block 02</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-xs font-bold">80%</span>
+            </div>
+            <h4 class="font-display font-bold text-base text-zinc-950">Tuesday–Friday — Execution (80%)</h4>
+            <p class="text-sm text-zinc-700 leading-relaxed">
+              Produce content, coordinate creators, manage paid campaigns, conduct experiments and monitor performance daily.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cross-Channel Feedback Loop Paragraphs -->
+        <div class="talo-card rounded-2xl p-6 space-y-3 text-sm sm:text-[15px] text-zinc-700 leading-relaxed bg-zinc-50/70">
+          <p>
+            I would also use what we learn in one channel to improve the others. For example, questions raised by a creator's audience could become topics for founder posts, while a creator video that performs well organically could be tested as a paid ad if the usage rights allow it.
+          </p>
+          <p>
+            This gives the founder a clear view of results and the next decisions to make, while helping content, creator activity and paid media work towards the same acquisition goals.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 05 — ASSUMPTIONS & AI ASSISTANCE                              -->
+    <!-- ===================================================================== -->
+    <section id="governance" class="space-y-6 scroll-mt-24 print-break-avoid">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <div class="font-mono text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">SECTION 05 // GOVERNANCE &amp; DISCLOSURE</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight">Assumptions, Sources &amp; AI Disclosure</h2>
+        </div>
+        <span class="font-mono text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-lg border border-zinc-200">Submission Integrity</span>
+      </div>
+
+      <div class="talo-card rounded-2xl p-6 sm:p-8 space-y-6 bg-white">
+        <div class="space-y-4 text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+          <div>
+            <h3 class="font-semibold text-zinc-950 mb-1.5">Assumptions:</h3>
+            <p>
+              All recommendations are based on the assessment brief and publicly available information. Product capabilities, trial availability and tracking infrastructure would need further internal verification.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-zinc-950 mb-1.5">Sources:</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>TaloTrace assessment brief and official website.</li>
+              <li>TrustRadius — 2024 B2B Buying Disconnect Report.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-zinc-950 mb-1.5">AI &amp; Tool Assistance:</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>ChatGPT:</strong> Supported research, industry and product learning, idea development, performance analysis and content refinement.</li>
+              <li><strong>Gemini:</strong> Assisted with document layout, visual presentation and formatting.</li>
+            </ul>
+          </div>
+
+          <p>
+            The final recommendations reflect my own marketing judgement, with AI used to support research, analysis and execution.
+          </p>
+        </div>
+
+        <!-- Candidate Sign-off -->
+        <div class="pt-6 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-zinc-950 text-white font-display font-bold text-sm flex items-center justify-center">
+              YN
+            </div>
+            <div>
+              <div class="font-display font-bold text-base text-zinc-950">Ngo Thi Yen Nhi</div>
+              <div class="text-xs font-mono text-zinc-500">Marketing Executive • Applicant for Digital Marketing &amp; Content Specialist @ TaloTrace</div>
+            </div>
+          </div>
+          <div class="font-mono text-xs text-zinc-400">
+            END OF SUBMISSION // TALOTRACE ROUND 1
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-zinc-200 bg-white/80 py-6 mt-12 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 font-mono">
+      <div>Submitted by Ngo Thi Yen Nhi — Marketing Executive</div>
+      <div>Prepared for TaloTrace Recruitment Assessment</div>
+    </div>
+  </footer>
+
+  <!-- Interactive Utilities Script -->
+  <script>
+    // Open the browser print dialog with all collapsible content visible.
+    function printDocument() {
+      const originalTitle = document.title;
+      document.title = 'TaloTrace Practical Work Sample - Ngo Thi Yen Nhi';
+      document.querySelectorAll('details').forEach((details) => {
+        details.dataset.wasOpen = details.open ? 'true' : 'false';
+        details.open = true;
+      });
+      window.print();
+      window.setTimeout(() => {
+        document.querySelectorAll('details').forEach((details) => {
+          details.open = details.dataset.wasOpen === 'true';
+          delete details.dataset.wasOpen;
+        });
+        document.title = originalTitle;
+      }, 1000);
+    }
+
+    window.addEventListener('beforeprint', () => {
+      document.querySelectorAll('details').forEach((details) => {
+        details.open = true;
+      });
+    });
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2600);
+    }
+
+    // Copy Element Text with iFrame-safe execCommand fallback
+    function copyElementText(elementId, successMessage) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      const textToCopy = el.innerText.trim();
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = textToCopy;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(successMessage || 'Copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy text');
+      } finally {
+        document.body.removeChild(tempTextarea);
+      }
+    }
+
+    // Interactive LinkedIn Post Like Toggle
+    let isLiked = false;
+    function toggleLinkedInLike() {
+      const btn = document.getElementById('linkedin-like-btn');
+      const countEl = document.getElementById('linkedin-like-count');
+      if (!btn || !countEl) return;
+
+      isLiked = !isLiked;
+      if (isLiked) {
+        btn.classList.add('text-[#0A66C2]', 'bg-blue-50/70');
+        countEl.textContent = '149';
+        showToast('Liked founder post');
+      } else {
+        btn.classList.remove('text-[#0A66C2]', 'bg-blue-50/70');
+        countEl.textContent = '148';
+      }
+    }
+  </script>
+</body>
+</html>
