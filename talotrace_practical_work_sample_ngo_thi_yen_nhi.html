@@ -63,11 +63,18 @@
 
     /* Print / PDF Export Optimization */
     @media print {
+      @page {
+        size: A4;
+        margin: 14mm 12mm;
+      }
+      html { scroll-behavior: auto !important; }
       body {
         background: #FFFFFF !important;
         background-image: none !important;
         color: #09090B !important;
-        font-size: 11pt;
+        font-size: 10pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .no-print {
         display: none !important;
@@ -77,8 +84,74 @@
         page-break-inside: avoid;
       }
       .print-section-start {
-        page-break-before: auto;
+        break-before: page;
+        page-break-before: always;
       }
+      header.sticky { display: none !important; }
+      main { max-width: none !important; padding: 0 !important; }
+      main > section { margin-top: 0 !important; }
+      section > div, section > details { margin-top: 5mm !important; }
+      section > div:first-child { margin-top: 0 !important; }
+      section > div:first-child, h1, h2, h3, h4 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      section > div > div:first-child:has(h3) {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      p, li, blockquote { orphans: 3; widows: 3; }
+      p, td, th, li { overflow-wrap: break-word; }
+      table { width: 100% !important; font-size: 9pt !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      td, th { padding: 2.5mm 3mm !important; }
+      .overflow-hidden, .overflow-x-auto { overflow: visible !important; }
+      .talo-card { padding: 4mm; border-radius: 3mm !important; }
+      .grid { gap: 4mm !important; }
+      .grid > .talo-card { break-inside: avoid; }
+      /* Large multi-card groups may span pages; individual cards stay together. */
+      .print-break-avoid:has(.grid),
+      .print-break-avoid:has(table) { break-inside: auto; page-break-inside: auto; }
+      .grid[class*="lg:grid-cols-12"] { display: block !important; }
+      .grid[class*="lg:grid-cols-12"] > * + * { margin-top: 5mm; }
+      #task-01 > div:has(h3):has(table),
+      #governance { break-before: page; page-break-before: always; }
+      #governance { break-inside: auto; page-break-inside: auto; }
+      /* Consistent document typography, independent of screen breakpoints. */
+      main :is(p, li, blockquote, td, th, .text-sm, .text-base, .text-\[15px\], .text-\[14\.5px\]) {
+        font-size: 9.5pt !important;
+        line-height: 1.45 !important;
+      }
+      main h1 { font-size: 25pt !important; }
+      main h2 { font-size: 19pt !important; }
+      main h3 { font-size: 12pt !important; }
+      main h4 { font-size: 10.5pt !important; }
+      section > div:first-child { display: block !important; }
+      section > div:first-child > span { display: inline-block; margin-top: 2mm; }
+      main [class*="space-y-"] > :not([hidden]) ~ :not([hidden]) { margin-top: 3mm !important; }
+      .grid[class*="grid-cols-"] { grid-template-columns: 1fr 1fr !important; }
+      .grid[class*="md:grid-cols-3"] { grid-template-columns: repeat(3, 1fr) !important; }
+      .grid[class*="md:grid-cols-12"] > * { grid-column: auto !important; }
+      #linkedin-post-body { padding-top: 2mm !important; padding-bottom: 2mm !important; }
+      #linkedin-post-body + div { display: none !important; }
+      .pdf-new-page { break-before: page; page-break-before: always; }
+      .pdf-new-page:has(table) { break-inside: avoid; page-break-inside: avoid; }
+      #task-01 table { table-layout: fixed; }
+      #task-01 table th:nth-child(1) { width: 18% !important; }
+      #task-01 table th:nth-child(2) { width: 17% !important; }
+      #task-01 table th:nth-child(3) { width: 34% !important; }
+      #task-01 table th:nth-child(4) { width: 31% !important; }
+      main table :is(td, th) { font-size: 8.5pt !important; line-height: 1.35 !important; }
+      .grid[class*="lg:grid-cols-3"] { grid-template-columns: repeat(3, 1fr) !important; }
+      .grid[class*="lg:grid-cols-3"] > * { padding: 3mm !important; }
+      .grid[class*="lg:grid-cols-3"] :is(p, li, h4) { font-size: 9pt !important; }
+      .talo-card:has(> p) { break-inside: avoid; page-break-inside: avoid; }
+      #task-02 .font-mono:has(+ .grid) { break-after: avoid; }
+      #task-04 > .print-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+      main table th { letter-spacing: normal !important; overflow-wrap: normal; }
+      #task-01 table th:first-child { font-size: 7.5pt !important; }
+      .pdf-keep-together { break-inside: avoid !important; page-break-inside: avoid !important; }
       /* Always include collapsed details content in printed/PDF output. */
       details:not([open]) > :not(summary) {
         display: block !important;
@@ -395,7 +468,7 @@
       </div>
 
       <!-- 1C. Content Repurposing -->
-      <div class="space-y-5 print-break-avoid">
+      <div class="space-y-5 print-break-avoid pdf-keep-together">
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">1C</span>
           <h3 class="font-display text-lg font-bold text-zinc-950">Content Repurposing</h3>
@@ -833,7 +906,7 @@
       </div>
 
       <!-- 2C. One-Page Creator Brief -->
-      <div class="space-y-4 print-break-avoid">
+      <div class="space-y-4 print-break-avoid pdf-new-page">
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">2C</span>
           <h3 class="font-display text-lg font-bold text-zinc-950">One-Page Creator Brief</h3>
@@ -1078,7 +1151,7 @@
       </div>
 
       <!-- 3C. Next Budget Allocation ($3,000 Test Budget) -->
-      <div class="space-y-5 print-break-avoid">
+      <div class="space-y-5 print-break-avoid pdf-new-page">
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono text-xs font-semibold">3C</span>
           <h3 class="font-display text-lg font-bold text-zinc-950">Next Budget Allocation</h3>
